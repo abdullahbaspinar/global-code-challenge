@@ -146,17 +146,20 @@ export function Playground() {
       className="on-color overflow-hidden bg-ground py-14 text-white md:py-32"
     >
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 md:gap-12 lg:grid-cols-[1fr_1.1fr]">
-        <div>
+        {/* Mobilde sıra: başlık, oyun alanı, komutlar. Böylece alan ve tuşlar aynı ekrana sığar. */}
+        <div className="max-lg:contents">
+          <div>
           <Heading title={p.title} accent={p.accent} accentClassName="text-white" className="text-[clamp(2.2rem,4.6vw,3.75rem)] leading-[1.04]" />
           <p className="mt-6 max-w-md text-xl leading-snug font-bold">{p.text}</p>
           <p className="mt-4 hidden max-w-md gap-3 leading-snug [@media(hover:hover)]:flex">
             <Keyboard aria-hidden className="mt-0.5 size-6 shrink-0" />
             {p.keys}
           </p>
+          </div>
 
-          <div className="mt-8 rounded-[2rem] bg-cream p-5 text-navy sm:p-6">
+          <div className="rounded-[2rem] bg-cream p-5 text-navy max-lg:order-3 sm:p-6 lg:mt-8">
             <h3 className="font-bold">{p.program}</h3>
-            <ol className="mt-3 flex min-h-[6.25rem] flex-wrap content-start gap-2">
+            <ol className="mt-3 flex min-h-11 flex-wrap content-start gap-2 lg:min-h-[6.25rem]">
               <AnimatePresence initial={false} mode="popLayout">
                 {program.map(({ id, dir }, i) => {
                   const Icon = ICON[dir];
@@ -232,13 +235,13 @@ export function Playground() {
                 {p.reset}
               </button>
             </div>
-            <ArrowCallout target={runButton} className="mt-7 mb-1 ml-9 text-navy min-[380px]:ml-16 sm:ml-40">
+            <ArrowCallout target={runButton} className="mt-7 mb-1 ml-40 text-navy max-lg:hidden">
               {p.callout}
             </ArrowCallout>
           </div>
         </div>
 
-        <div>
+        <div className="max-lg:order-2">
           <div
             role="img"
             aria-label={p.board}
@@ -280,7 +283,7 @@ export function Playground() {
               {status === "win" && <Burst />}
             </div>
           </div>
-          <p aria-live="polite" className="mt-5 text-center text-xl font-bold">
+          <p aria-live="polite" className="mt-4 text-center text-lg font-bold lg:mt-5 lg:text-xl">
             {p[status]}
           </p>
         </div>
