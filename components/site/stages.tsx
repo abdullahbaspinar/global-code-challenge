@@ -17,7 +17,7 @@ export function Stages() {
 
   const panels = [
     { data: s.one, poses: ["think", "idea", "ok"] as const, date: site.dates.exam?.[lang], orange: false },
-    { data: s.two, poses: ["present", "star", "cheer"] as const, date: site.dates.final?.[lang], orange: true },
+    { data: s.two, poses: ["present", "star", "cheer"] as const, date: site.dates.final && `${site.dates.final[lang]} · Ankara`, orange: true },
   ];
 
   return (

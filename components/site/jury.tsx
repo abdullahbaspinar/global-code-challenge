@@ -7,10 +7,12 @@ import { EASE, Heading } from "./primitives";
 import { useLang } from "./providers";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-const HEX = Array.from({ length: 6 }, (_, i) => {
-  const a = -Math.PI / 2 + (i * Math.PI) / 3;
-  return [Math.round(200 + 165 * Math.cos(a)), Math.round(200 + 165 * Math.sin(a))] as const;
-});
+/** Ölçüt sayısı kadar köşesi olan çokgen. */
+const ring = (n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [Math.round(200 + 165 * Math.cos(a)), Math.round(200 + 165 * Math.sin(a))] as const;
+  });
 
 export function Jury() {
   const { t } = useLang();
@@ -21,13 +23,15 @@ export function Jury() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false);
+  const count = j.criteria.length;
+  const HEX = ring(count);
 
   // Kullanıcı bir ölçüte dokunana kadar sırayla gezer
   useEffect(() => {
     if (!seen || held || reduce) return;
-    const id = setInterval(() => setActive((a) => (a + 1) % 6), 2400);
+    const id = setInterval(() => setActive((a) => (a + 1) % count), 2400);
     return () => clearInterval(id);
-  }, [seen, held, reduce]);
+  }, [seen, held, reduce, count]);
 
   return (
     <section id="jury" className="mx-auto max-w-6xl px-5 py-14 md:py-32">
@@ -42,7 +46,7 @@ export function Jury() {
               const on = a === active || b === active;
               return (
                 <motion.line
-                  key={`${a}${b}`}
+                  key={`${a}-${b}`}
                   x1={x1}
                   y1={y1}
                   x2={x2}
@@ -62,7 +66,7 @@ export function Jury() {
                 cy={y}
                 className="fill-white stroke-serce"
                 initial={false}
-                animate={{ r: active === i ? 30 : 15, strokeWidth: active === i ? 11 : 7 }}
+                animate={{ r: active === i ? 26 : 13, strokeWidth: active === i ? 10 : 6 }}
                 transition={{ type: "spring", stiffness: 300, damping: 18 }}
               />
             </g>
@@ -88,9 +92,9 @@ export function Jury() {
                   setHeld(true);
                   setActive(i);
                 }}
-                className="block w-full py-2.5 text-left"
+                className="block w-full py-2 text-left"
               >
-                <span className={cn("block text-[clamp(1.6rem,3vw,2.25rem)] leading-tight font-bold tracking-[-0.02em] transition-[color,opacity] duration-300", active === i ? "text-accent-word" : "opacity-55")}>
+                <span className={cn("block text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight font-bold tracking-[-0.02em] transition-[color,opacity] duration-300", active === i ? "text-accent-word" : "opacity-55")}>
                   {title}
                 </span>
                 <motion.span
@@ -108,7 +112,7 @@ export function Jury() {
       </div>
 
       <h3 className="mt-10 text-3xl md:mt-20 font-bold tracking-tight">{j.membersTitle}</h3>
-      <ul className="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
         {j.members.map(([title, text]) => (
           <li key={title} className="rounded-3xl bg-card p-6">
             <h4 className="text-xl font-bold">{title}</h4>

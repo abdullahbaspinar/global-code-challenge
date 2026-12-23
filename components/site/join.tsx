@@ -2,17 +2,36 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import type { RobotPose } from "@/lib/robots";
-import { cn } from "@/lib/utils";
-import { EASE, Heading, LiveRobot, NodeList } from "./primitives";
+import { asset, cn } from "@/lib/utils";
+import { EASE, Heading, NodeList } from "./primitives";
 import { useLang } from "./providers";
 
-const TEAM: RobotPose[][] = [
-  ["wave", "thumbs"],
-  ["flex", "clap"],
-  ["peace", "heart"],
-  ["cheer", "salute"],
-];
+// Kullanıcının gönderdiği takım görselinden kesilen karakterler (public/team)
+const MEMBERS = {
+  teacher: [380, 798],
+  bow: [272, 644],
+  cap: [272, 662],
+  coder: [257, 640],
+  scientist: [275, 649],
+} as const;
+type Member = keyof typeof MEMBERS;
+const TEAM: Member[] = ["bow", "cap", "coder", "scientist"];
+
+function TeamRobot({ who, delay = 0, className }: { who: Member; delay?: number; className?: string }) {
+  const [width, height] = MEMBERS[who];
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={asset(`/team/${who}.webp`)}
+      width={width}
+      height={height}
+      alt=""
+      draggable={false}
+      className={cn("bob object-contain object-bottom select-none", className)}
+      style={{ animationDelay: `${-delay}ms` }}
+    />
+  );
+}
 const SPOTS: Record<number, number[]> = { 2: [30, 70], 3: [18, 50, 82], 4: [12.5, 37.5, 62.5, 87.5] };
 
 export function Join() {
@@ -62,7 +81,7 @@ export function Join() {
               </AnimatePresence>
             </svg>
             <figure className="absolute inset-x-0 top-0 mx-auto flex h-[36%] flex-col items-center">
-              <LiveRobot poses={["idea", "present"]} every={3200} className="min-h-0 w-32 flex-1" />
+              <TeamRobot who="teacher" className="min-h-0 w-32 flex-1" />
               <figcaption className="mt-1 rounded-full bg-white px-3 py-0.5 text-sm font-bold text-navy">{j.mentor}</figcaption>
             </figure>
             <AnimatePresence>
@@ -75,7 +94,7 @@ export function Join() {
                   exit={{ scale: 0, opacity: 0 }}
                   transition={{ type: "spring", stiffness: 220, damping: 22 }}
                 >
-                  <LiveRobot poses={TEAM[i]} every={3200} delay={i * 450} className="min-h-0 w-full flex-1" />
+                  <TeamRobot who={TEAM[i]} delay={i * 450} className="min-h-0 w-full flex-1" />
                   <figcaption className="mt-1 text-sm font-semibold">{j.student}</figcaption>
                 </motion.figure>
               ))}

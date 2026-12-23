@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Play, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Keyboard, Play, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowCallout } from "@/components/ui/xevrion-arrow-callout";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ const MAX = 10;
 const STEP: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const ICON = { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight };
 const DIRS: Dir[] = ["left", "up", "down", "right"];
+const KEYS: Record<string, Dir> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 
 const POSE = { idle: "hips", running: "run", crash: "shrug", short: "think", win: "jump" } as const;
 const POSES = Object.values(POSE);
@@ -38,6 +39,9 @@ export function Playground() {
   const [active, setActive] = useState(-1);
   const [status, setStatus] = useState<Status>("idle");
   const running = status === "running";
+  const zone = useRef<HTMLElement>(null);
+  const hovering = useRef(false);
+  const [pressed, setPressed] = useState<Dir | null>(null);
 
   useEffect(
     () => () => {
@@ -87,14 +91,68 @@ export function Playground() {
     setStatus("short");
   };
 
+  const undo = () => {
+    if (running || !program.length) return;
+    rewind();
+    setProgram((q) => q.slice(0, -1));
+  };
+
+  const clear = () => {
+    rewind();
+    setProgram([]);
+  };
+
+  // Klavye: yön tuşları komut ekler, Enter çalıştırır, Backspace son komutu siler,
+  // Escape sıfırlar. Sayfanın ok tuşlarıyla kaydırılmasını bozmamak için yalnızca
+  // fare oyunun üstündeyken ya da odak oyunun içindeyken dinlenir.
+  const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    onKey.current = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!hovering.current && !zone.current?.contains(document.activeElement)) return;
+      const dir = KEYS[e.key];
+      if (dir) {
+        add(dir);
+        setPressed(dir);
+      } else if (e.key === "Enter") run();
+      else if (e.key === "Backspace") undo();
+      else if (e.key === "Escape") clear();
+      else return;
+      e.preventDefault();
+    };
+  });
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey.current(e);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
+  useEffect(() => {
+    if (!pressed) return;
+    const timer = setTimeout(() => setPressed(null), 160);
+    return () => clearTimeout(timer);
+  }, [pressed]);
+
   const pose = POSE[status];
 
   return (
-    <section className="on-color overflow-hidden bg-ground py-14 text-white md:py-32">
+    <section
+      ref={zone}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") hovering.current = true;
+      }}
+      onPointerLeave={() => {
+        hovering.current = false;
+      }}
+      className="on-color overflow-hidden bg-ground py-14 text-white md:py-32"
+    >
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 md:gap-12 lg:grid-cols-[1fr_1.1fr]">
         <div>
           <Heading title={p.title} accent={p.accent} accentClassName="text-white" className="text-[clamp(2.2rem,4.6vw,3.75rem)] leading-[1.04]" />
           <p className="mt-6 max-w-md text-xl leading-snug font-bold">{p.text}</p>
+          <p className="mt-4 hidden max-w-md gap-3 leading-snug [@media(hover:hover)]:flex">
+            <Keyboard aria-hidden className="mt-0.5 size-6 shrink-0" />
+            {p.keys}
+          </p>
 
           <div className="mt-8 rounded-[2rem] bg-cream p-5 text-navy sm:p-6">
             <h3 className="font-bold">{p.program}</h3>
@@ -142,7 +200,10 @@ export function Playground() {
                     type="button"
                     onClick={() => add(dir)}
                     disabled={running || program.length >= MAX}
-                    className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-navy/15 bg-white text-sm font-bold transition-[scale,border-color] hover:border-ground active:scale-95 disabled:opacity-50"
+                    className={cn(
+                      "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-white text-sm font-bold transition-[scale,border-color] hover:border-ground active:scale-95 disabled:opacity-50",
+                      pressed === dir ? "scale-95 border-ground" : "border-navy/15",
+                    )}
                   >
                     <Icon className="size-5" strokeWidth={3} />
                     {p.dir[dir]}
@@ -164,17 +225,14 @@ export function Playground() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  rewind();
-                  setProgram([]);
-                }}
+                onClick={clear}
                 className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-bold hover:bg-navy/8"
               >
                 <RotateCcw className="size-5" />
                 {p.reset}
               </button>
             </div>
-            <ArrowCallout target={runButton} className="mt-7 mb-1 ml-16 text-navy sm:ml-40">
+            <ArrowCallout target={runButton} className="mt-7 mb-1 ml-9 text-navy min-[380px]:ml-16 sm:ml-40">
               {p.callout}
             </ArrowCallout>
           </div>

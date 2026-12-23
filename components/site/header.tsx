@@ -46,9 +46,8 @@ export function Header() {
       >
         <div className="relative flex h-16 items-center gap-1 overflow-hidden rounded-full border bg-background pr-2 pl-5">
           <a href="#top" aria-label={t.ui.home} className="mr-auto shrink-0" onClick={() => setOpen(false)}>
-            {/* eslint-disable @next/next/no-img-element */}
-            <img src={asset("/logo/serce-akademi-light.webp")} width={1992} height={487} alt="" className="h-9 w-auto dark:hidden" />
-            <img src={asset("/logo/serce-akademi-dark.webp")} width={1992} height={487} alt="" className="hidden h-9 w-auto dark:block" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset("/logo/global-code-challenge.webp")} width={907} height={213} alt="" className="h-10 w-auto sm:h-11" />
           </a>
           <nav className="hidden items-center lg:flex">
             {SECTIONS.map((s) => (
