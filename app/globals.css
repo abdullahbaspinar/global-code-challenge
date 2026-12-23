@@ -124,6 +124,21 @@
   animation: mesh-pulse 3.6s linear infinite;
 }
 
+/* Kod kartındaki LED */
+@keyframes led-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+.led-blink {
+  animation: led-blink 1s linear infinite;
+}
+
 @keyframes bob {
   50% {
     transform: translateY(-10px);

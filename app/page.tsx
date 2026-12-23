@@ -3,6 +3,7 @@
 import { About } from "@/components/site/about";
 import { Closing, Footer } from "@/components/site/closing";
 import { Dates } from "@/components/site/dates";
+import { AiRules, Ideas, Sponsors } from "@/components/site/extras";
 import { Faq } from "@/components/site/faq";
 import { Header } from "@/components/site/header";
 import { Hero } from "@/components/site/hero";
@@ -27,12 +28,15 @@ export default function Page() {
       <main>
         <Hero />
         <About />
+        <Ideas />
         <Stages />
         <Playground />
         <Dates />
         <Join />
+        <AiRules />
         <Prizes />
         <Jury />
+        <Sponsors />
         <Faq />
         <Closing />
       </main>

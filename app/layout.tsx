@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://codechallenge.serceakademi.com"),
   title: "Serçe Tech Global Code Challenge",
   description:
-    "3, 4, 5 ve 6. sınıf öğrencileri için toplumsal fayda odaklı kodlama yarışması. Online sınav, proje geliştirme ve final.",
+    "5, 6 ve 7. sınıf öğrencileri için takım hâlinde teknoloji projesi yarışması. 2027 teması: Nitelikli Eğitim. E12 çevrim içi sınavı ve Ankara'da Final Festivali.",
   icons: { icon: asset("/logo/bird.svg") },
   openGraph: {
     title: "Serçe Tech Global Code Challenge",
-    description: "Toplumsal fayda için teknoloji.",
+    description: "2027 teması: Nitelikli Eğitim. Serçe Akademi ve TAGEV iş birliğiyle.",
     locale: "tr_TR",
     type: "website",
   },
