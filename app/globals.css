@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Renkler: Serçe Akademi Görsel Kimlik Rehberi v6, sayfa 5 */
+:root {
+  --ground: #e8750e; /* zemin turuncusu: üstünde yalnızca beyaz */
+  --serce: #f59e0b; /* desen, ikon, düğüm */
+  --navy: #111827;
+  --cream: #fff7ed;
+
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #fff7ed;
+  --card-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #4b5563;
+  --border: #e5e7eb;
+  --primary: var(--ground);
+  --primary-foreground: #ffffff;
+  --ring: #e8750e;
+  /* Vurgu kelimesi: açık zeminde turuncu, lacivertte beyaz */
+  --accent-word: #e8750e;
+  --hero: #e8750e;
+  --hero-mesh: rgb(255 255 255 / 0.42);
+}
+
+.dark {
+  --background: #111827;
+  --foreground: #ffffff;
+  --card: rgb(255 255 255 / 0.06);
+  --card-foreground: #ffffff;
+  --muted: rgb(255 255 255 / 0.08);
+  --muted-foreground: #c3cad6;
+  --border: rgb(255 255 255 / 0.14);
+  --ring: #ffffff;
+  --accent-word: #ffffff;
+  --hero: #111827;
+  --hero-mesh: rgb(245 158 11 / 0.48);
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-ground: var(--ground);
+  --color-serce: var(--serce);
+  --color-navy: var(--navy);
+  --color-cream: var(--cream);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-accent-word: var(--accent-word);
+  --color-hero: var(--hero);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .on-color :focus-visible {
+    outline-color: #fff;
+  }
+  ::selection {
+    background: var(--ground);
+    color: #fff;
+  }
+}
+
+/* Tema geçişi: yeni tema, düğmeden dışarı doğru açılan bir daire */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Ağ üzerinde dolaşan veri */
+@keyframes mesh-pulse {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: -0.12;
+  }
+}
+.mesh-pulse {
+  stroke-dasharray: 0.1 2;
+  animation: mesh-pulse 3.6s linear infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.bob {
+  animation: bob 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .mesh-pulse {
+    display: none;
+  }
+  .bob {
+    animation: none;
+  }
+}
