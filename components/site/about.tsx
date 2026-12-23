@@ -1,68 +1,165 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
+import { Atom, CalendarClock, GraduationCap, HandHeart, HeartHandshake, Lightbulb, ShieldCheck, Trophy } from "lucide-react";
+import { animate, motion, useInView } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import type { RobotPose } from "@/lib/robots";
 import { site } from "@/lib/site.config";
-import { CountUp, EASE, NodeDot } from "./primitives";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { cn } from "@/lib/utils";
+import { CountUp, EASE, Heading, RobotPoses } from "./primitives";
 import { useLang } from "./providers";
 
-function Word({ word, range, progress }: { word: string; range: [number, number]; progress: MotionValue<number> }) {
-  const opacity = useTransform(progress, range, [0.18, 1]);
-  return <motion.span style={{ opacity }}>{word} </motion.span>;
+const VALUE_ICONS = [HandHeart, Lightbulb, ShieldCheck, Atom];
+const VALUE_POSES: RobotPose[] = ["heart", "idea", "ok", "think"];
+
+const rise = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
+
+/** Son başvuruya kalan gün. Sayfa statik üretildiği için tarayıcıda hesaplanır. */
+function useDaysLeft(deadline: string | null) {
+  const [days, setDays] = useState<number | null>(null);
+  useEffect(() => {
+    if (!deadline) return;
+    const left = Math.ceil((new Date(`${deadline}T23:59:59+03:00`).getTime() - Date.now()) / 86_400_000);
+    setDays(left > 0 ? left : null);
+  }, [deadline]);
+  return days;
+}
+
+/** Girişin alt kenarına binen dört bilgi kartı. */
+function KeyFacts() {
+  const { lang, t } = useLang();
+  const k = t.about.key;
+  const days = useDaysLeft(site.applyDeadline);
+  const cards = [
+    { icon: CalendarClock, label: k.deadline, value: site.dates.applyLast?.[lang] ?? t.ui.soon, note: days && `${days} ${k.daysLeft}` },
+    { icon: HeartHandshake, label: k.theme, value: k.themeValue },
+    { icon: GraduationCap, label: k.who, value: k.whoValue, note: k.whoNote },
+    { icon: Trophy, label: k.prize, value: <><CountUp value={site.prizes.total} />₺ +</> },
+  ];
+  return (
+    <motion.dl
+      className="relative z-20 -mt-10 grid grid-cols-2 gap-3 md:-mt-14 md:gap-4 lg:grid-cols-4"
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ staggerChildren: 0.09 }}
+    >
+      {cards.map(({ icon: Icon, label, value, note }, i) => (
+        <motion.div
+          key={i} // metne bağlı anahtar, dil değişince kartı gizli bırakır
+          variants={rise}
+          className={cn(
+            "rounded-3xl p-4 shadow-xl shadow-navy/10 md:p-6",
+            i === 0 ? "bg-navy text-white dark:bg-ground" : "bg-white text-navy dark:bg-[#1f2937] dark:text-white dark:ring-1 dark:ring-white/15",
+          )}
+        >
+          <dt className="flex items-center gap-2 font-semibold">
+            <Icon aria-hidden className={cn("size-5 shrink-0", i > 0 ? "text-serce" : "text-serce dark:text-white")} />
+            {label}
+          </dt>
+          <dd className="mt-2 text-lg leading-tight font-bold tracking-tight md:text-2xl">
+            {value}
+            {note && <span className="mt-1 block text-base font-medium tracking-normal opacity-80">{note}</span>}
+          </dd>
+        </motion.div>
+      ))}
+    </motion.dl>
+  );
+}
+
+/** Tek parça şerit: turuncu bölme sırayla gezer, maskot üstünde onunla zıplar. */
+function ValueStrip() {
+  const { t } = useLang();
+  const ref = useRef<HTMLDivElement>(null);
+  const robot = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { amount: 0.4 });
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+  const count = t.about.values.length;
+
+  useEffect(() => {
+    if (!seen || held || reduce) return;
+    const loop = setInterval(() => setActive((n) => (n + 1) % count), 3000);
+    return () => clearInterval(loop);
+  }, [seen, held, reduce, count]);
+
+  useEffect(() => {
+    if (reduce || !robot.current) return;
+    const run = animate(robot.current, { y: [0, -34, 0] }, { duration: 0.55, times: [0, 0.45, 1], ease: ["easeOut", "easeIn"] });
+    return () => run.stop();
+  }, [active, reduce]);
+
+  return (
+    <div ref={ref} className="mt-10 lg:mt-44" onPointerLeave={() => setHeld(false)}>
+      <h3 className="mb-5 text-2xl font-bold tracking-tight lg:sr-only">{t.about.valuesTitle}</h3>
+      <div className="relative">
+        <motion.div
+          aria-hidden
+          className="absolute bottom-full hidden h-40 w-1/4 lg:block"
+          initial={false}
+          animate={{ left: `${active * 25}%` }}
+          transition={reduce ? { duration: 0 } : { duration: 0.55, ease: "easeInOut" }}
+        >
+          <div ref={robot} className="size-full">
+            <RobotPoses poses={VALUE_POSES} active={VALUE_POSES[active]} className="mx-auto h-full w-36" />
+          </div>
+        </motion.div>
+        <ul className="grid overflow-hidden rounded-3xl border bg-border gap-px sm:grid-cols-2 lg:grid-cols-4">
+          {t.about.values.map(([title, text], i) => {
+            const Icon = VALUE_ICONS[i];
+            const on = i === active;
+            return (
+              <li
+                key={title}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  setHeld(true);
+                  setActive(i);
+                }}
+                className={cn(
+                  "flex gap-4 p-5 transition-colors duration-500 md:p-7 lg:block",
+                  on ? "bg-ground text-white" : "bg-background",
+                )}
+              >
+                <Icon aria-hidden className={cn("size-9 shrink-0 transition-colors duration-500 md:size-10", !on && "text-serce")} />
+                <div>
+                  <h4 className="text-xl font-bold lg:mt-5">{title}</h4>
+                  <p className={cn("mt-1 text-lg leading-snug transition-colors duration-500", !on && "text-muted-foreground")}>{text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 export function About() {
   const { t } = useLang();
-  const ref = useRef<HTMLParagraphElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 50%"] });
-  const words = t.about.text.split(" ");
-  const facts = [
-    { value: <CountUp value={2} />, label: t.about.facts.stages },
-    { value: "2-4", label: t.about.facts.team },
-    { value: <CountUp value={site.prizes.total} />, label: t.about.facts.prize },
-  ];
-
+  const a = t.about;
   return (
-    <section id="about" className="mx-auto max-w-6xl px-5 py-14 md:py-36">
-      <p ref={ref} className="text-[clamp(1.8rem,4.2vw,3.5rem)] leading-[1.18] font-bold tracking-[-0.025em]">
-        {words.map((w, i) => (
-          <Word key={`${w}-${i}`} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />
-        ))}
-      </p>
-
-      <dl className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 md:mt-28 md:grid-cols-[1fr_1fr_1.9fr] md:gap-10">
-        {facts.map((f) => (
-          <div key={f.label} className="flex flex-col-reverse justify-end max-md:last:col-span-2">
-            <dt className="mt-2 text-lg leading-snug text-muted-foreground md:mt-3">{f.label}</dt>
-            <dd className="text-[clamp(3.6rem,8.5vw,7rem)] leading-none font-bold tracking-[-0.045em] text-accent-word">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <motion.ul
-        className="relative mt-10 grid grid-cols-2 gap-x-5 gap-y-8 md:mt-28 md:gap-8 lg:grid-cols-4"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ staggerChildren: 0.14 }}
-      >
-        <motion.span
-          aria-hidden
-          className="absolute top-[9px] left-2 hidden h-[2.5px] w-3/4 origin-left bg-serce/50 lg:block"
-          variants={{ hidden: { scaleX: 0 }, show: { scaleX: 1, transition: { duration: 1.1, ease: EASE } } }}
-        />
-        {t.about.values.map(([title, text]) => (
-          <motion.li
-            key={title}
-            className="relative"
-            variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }}
-          >
-            <NodeDot className="block size-5 border-[5px]" />
-            <h3 className="mt-3 text-lg md:mt-5 md:text-xl font-bold">{title}</h3>
-            <p className="mt-1 text-muted-foreground">{text}</p>
-          </motion.li>
-        ))}
-      </motion.ul>
+    <section id="about" className="mx-auto max-w-6xl px-5 pb-14 md:pb-32">
+      <KeyFacts />
+      <div className="mt-14 grid gap-6 md:mt-28 lg:grid-cols-2 lg:gap-16">
+        <Heading title={a.title} accent={a.accent} />
+        <motion.div
+          className="space-y-5 text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-relaxed"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
+        >
+          <p>{a.text}</p>
+          <p>
+            {a.themeBefore} <strong className="font-bold text-foreground">{a.key.themeValue}</strong>
+            {a.themeAfter}
+          </p>
+        </motion.div>
+      </div>
+      <ValueStrip />
     </section>
   );
 }

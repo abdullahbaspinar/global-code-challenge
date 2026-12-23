@@ -24,6 +24,24 @@ export function Robot({ pose, className, eager }: { pose: RobotPose; className?:
   );
 }
 
+/** public/gear içindeki robotik çizimleri; hareketleri SVG'nin kendi içindedir. */
+export type GearName = "arduino" | "modelleme" | "model3d" | "hediye";
+
+export function Gear({ name, className, eager }: { name: GearName; className?: string; eager?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={asset(`/gear/${name}.svg`)}
+      width={240}
+      height={240}
+      alt=""
+      draggable={false}
+      loading={eager ? "eager" : "lazy"}
+      className={cn("object-contain select-none", className)}
+    />
+  );
+}
+
 /**
  * Aynı yerde duran pozlar; yalnızca `active` görünür. Hepsi önceden yüklendiği
  * için geçişte boşluk olmaz. Poz değişince robot çömelip yaylanarak kalkar.

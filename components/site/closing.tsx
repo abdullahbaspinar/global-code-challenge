@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { site } from "@/lib/site.config";
+import { ApplyStatus } from "./apply-status";
 import { CodeMesh } from "./code-mesh";
 import { Heading, LiveRobot, PillLink } from "./primitives";
 import { useLang } from "./providers";
@@ -20,6 +21,7 @@ export function Closing() {
     <section ref={ref} className="px-3 pb-3">
       <div className="on-color relative mx-auto grid max-w-[90rem] items-center gap-8 overflow-hidden rounded-[2rem] bg-linear-135 from-[#2563EB] to-[#4338CA] px-6 pt-10 text-white md:grid-cols-[1.4fr_1fr] md:px-16 md:pt-0">
         <div className="relative z-10 md:py-24">
+          <ApplyStatus className="mb-6 bg-white/15 dark:bg-white/15" />
           <Heading title={t.cta.title} />
           <p className="mt-5 max-w-md text-xl leading-relaxed">{t.cta.text}</p>
           <div className="mt-8 flex flex-wrap gap-3">

@@ -7,9 +7,9 @@ import { Heading, NodeDot, Robot } from "./primitives";
 import { useLang } from "./providers";
 import { asset } from "@/lib/utils";
 
-// Dört durak, eşit aralıklı bir ağ çizgisi. Robot çizgi boyunca kaydırmayla yürür.
-const P: [number, number][] = [[60, 210], [370, 130], [680, 210], [990, 130]];
-const STOPS = [0, 1 / 3, 2 / 3, 1];
+// Beş durak, eşit aralıklı bir ağ çizgisi. Robot çizgi boyunca kaydırmayla yürür.
+const P: [number, number][] = [[50, 210], [294, 130], [538, 210], [782, 130], [1026, 210]];
+const STOPS = [0, 0.25, 0.5, 0.75, 1];
 
 export function Dates() {
   const { lang, t } = useLang();
@@ -23,7 +23,7 @@ export function Dates() {
   // Her adımda küçük bir sekme; kaydırma durunca robot da durur
   const hop = useTransform(progress, (p) => -Math.abs(Math.sin(p * Math.PI * 12)) * 14);
   const top = useTransform(progress, [0, 1], ["0%", "100%"]);
-  const dates = [site.dates.apply, site.dates.exam, site.dates.results, site.dates.final];
+  const dates = [site.dates.apply, site.dates.exam, site.dates.results, site.dates.project, site.dates.final];
 
   return (
     <section id="dates" className="mx-auto max-w-6xl px-5 py-14 md:py-32">
@@ -52,11 +52,11 @@ export function Dates() {
           </motion.div>
         </div>
 
-        <ol className="grid gap-9 md:mt-6 md:grid-cols-4 md:gap-6">
+        <ol className="grid gap-9 md:mt-6 md:grid-cols-5 md:gap-5">
           {d.items.map(([title, text], i) => (
             <li key={title} className="relative max-md:pl-16">
               <NodeDot className="absolute top-1 left-0 size-[22px] border-[5px] md:hidden" />
-              <h3 className="text-2xl font-bold tracking-tight">{title}</h3>
+              <h3 className="text-2xl leading-tight font-bold tracking-tight md:text-xl lg:text-2xl">{title}</h3>
               <p className="mt-2 font-bold text-foreground">{dates[i]?.[lang] ?? t.ui.soon}</p>
               <p className="mt-1 text-muted-foreground">{text}</p>
             </li>
