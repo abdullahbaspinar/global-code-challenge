@@ -245,16 +245,22 @@ export function Playground() {
           <div
             role="img"
             aria-label={p.board}
-            className="relative grid rounded-[2rem] bg-white p-3 dark:bg-navy"
-            style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}
+            className="relative rounded-[2rem] bg-white p-3 dark:bg-navy"
           >
+            {/* Yükseklik alt dolguyla sabitlenir ve izler minmax(0, 1fr) olur:
+                Safari, aspect-ratio'lu ızgara öğelerinde kareleri alanın dışına taşırıyordu. */}
+            <div className="relative w-full" style={{ paddingBottom: `${(ROWS / COLS) * 100}%` }}>
+            <div
+              className="absolute inset-0 grid"
+              style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}
+            >
             {Array.from({ length: COLS * ROWS }, (_, i) => {
               const x = i % COLS;
               const y = Math.floor(i / COLS);
               const wall = WALLS.includes(`${x},${y}`);
               const goal = x === GOAL.x && y === GOAL.y;
               return (
-                <div key={i} className="aspect-square p-1">
+                <div key={i} className="min-h-0 min-w-0 p-1">
                   <div
                     className={cn(
                       "flex size-full items-center justify-center rounded-2xl",
@@ -268,6 +274,8 @@ export function Playground() {
                 </div>
               );
             })}
+            </div>
+            </div>
             <div className="pointer-events-none absolute inset-3">
               <motion.div
                 className="absolute top-0 left-0 flex items-end justify-center"
