@@ -36,6 +36,15 @@ export const site = {
     project: { tr: "8 Mart – 7 Mayıs 2027", en: "March 8 – May 7, 2027" } as LocalizedDate,
     final: { tr: "29 Mayıs 2027", en: "May 29, 2027" } as LocalizedDate,
   },
+  // Takvimdeki beş durağın ilk ve son günü (YYYY-AA-GG); "devam ediyor / tamamlandı / N gün kaldı" bunlardan hesaplanır.
+  // Yukarıdaki yazılı tarihler değişirse burası da güncellenmeli.
+  timeline: [
+    ["2027-01-11", "2027-02-12"],
+    ["2027-02-27", "2027-02-28"],
+    ["2027-03-05", "2027-03-05"],
+    ["2027-03-08", "2027-05-07"],
+    ["2027-05-29", "2027-05-29"],
+  ] as [string, string][],
 
   // Başvuruların açıldığı gün; bu güne kadar sitede "yakında başlıyor" yazar (YYYY-AA-GG)
   applyOpens: "2027-01-11" as string | null,
@@ -56,6 +65,10 @@ export const site = {
 
   academyUrl: "https://www.serceakademi.com",
   email: "info@serceakademi.com",
+  // Tüneldeki laptopun ekranından büyüyerek çıkan görsel (public/ altında yol). Boşken logo gösterilir.
+  heroScreen: null as string | null,
+  // Aşama kartlarının görselleri. exam boşken sitede çizilen sınav sahnesi kullanılır.
+  stageArt: { exam: null as string | null, festival: "/stage/festival.webp" as string | null },
   phone: "+90 537 303 18 38",
   social: {
     Instagram: "https://www.instagram.com/serceakademi/",

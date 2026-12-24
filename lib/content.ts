@@ -186,12 +186,7 @@ const tr = {
       ["Takım çalışması", "Her üyenin projeye ve sunuma katkısı"],
     ],
     membersTitle: "Jüride kimler var?",
-    members: [
-      ["Bilişim teknolojileri", "Yazılım ve teknoloji uzmanları"],
-      ["Eğitim", "Deneyimli eğitimciler"],
-      ["Mühendislik", "Ürün geliştiren mühendisler"],
-      ["Yenilikçi tasarım", "Tasarım ve inovasyon uzmanları"],
-    ],
+    members: "Jüri; bilişim teknolojileri, eğitim, mühendislik ve yenilikçi tasarım alanlarında uzman kişilerden oluşur.",
   },
   sponsors: {
     title: "Birlikte",
@@ -419,12 +414,7 @@ const en: Content = {
       ["Teamwork", "Each member's contribution to the project and the presentation"],
     ],
     membersTitle: "Who is on the jury?",
-    members: [
-      ["Information technology", "Software and technology experts"],
-      ["Education", "Experienced educators"],
-      ["Engineering", "Engineers who build products"],
-      ["Innovative design", "Design and innovation experts"],
-    ],
+    members: "The jury is made up of experts in information technology, education, engineering and innovative design.",
   },
   sponsors: {
     title: "Stronger",
