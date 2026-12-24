@@ -1,0 +1,82 @@
+rules_version = '2';
+
+// Serçe Tech Global Code Challenge 2027 başvuruları.
+// Site yalnızca yeni başvuru EKLEYEBİLİR. Okuma, değiştirme ve silme herkese kapalıdır;
+// başvurular Firebase konsolundan ya da hizmet hesabıyla (ör. Google E-Tablolar aktarımı) görülür.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Başvuru dönemi (Türkiye saati): 11 Ocak 2027 00:00 – 12 Şubat 2027 23:59.
+    // Dönem açılmadan deneme yapmak için aşağıdaki işlevi geçici olarak `return true;` yapın,
+    // denemeden sonra geri alın.
+    function isOpen() {
+      return request.time >= timestamp.date(2027, 1, 10) + duration.value(21, 'h')
+          && request.time <  timestamp.date(2027, 2, 12) + duration.value(21, 'h');
+    }
+
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function student(s) {
+      return s.keys().hasOnly(['name', 'grade']) && text(s.name, 3, 120) && s.grade in ['5', '6', '7'];
+    }
+
+    function valid(d) {
+      return d.keys().hasOnly(['ref', 'submittedAt', 'school', 'province', 'district', 'usesSerce', 'mentorName', 'mentorEmail',
+                               'mentorPhone', 'teamName', 'studentCount', 'students', 'mediaConsent', 'consentFiles',
+                               'heardFrom', 'kitAck', 'privacyAck'])
+          && d.keys().hasAll(['ref', 'submittedAt', 'school', 'province', 'district', 'mentorName', 'mentorEmail',
+                              'mentorPhone', 'teamName', 'studentCount', 'students', 'mediaConsent', 'consentFiles',
+                              'kitAck', 'privacyAck'])
+          && text(d.ref, 8, 8)
+          && d.submittedAt is timestamp
+          && text(d.school, 3, 200)
+          && text(d.province, 2, 40)
+          && text(d.district, 2, 60)
+          && d.usesSerce in ['', 'yes', 'no', 'unknown']
+          && text(d.mentorName, 3, 120)
+          && text(d.mentorEmail, 5, 200) && d.mentorEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+          && d.mentorPhone is string && d.mentorPhone.matches('^[0-9]{10,13}$')
+          && text(d.teamName, 2, 120)
+          && d.students is list && d.students.size() >= 2 && d.students.size() <= 4
+          && d.studentCount == d.students.size()
+          && student(d.students[0]) && student(d.students[1])
+          && (d.students.size() < 3 || student(d.students[2]))
+          && (d.students.size() < 4 || student(d.students[3]))
+          && d.mediaConsent in ['all', 'some']
+          && d.consentFiles is list && d.consentFiles.size() == d.students.size()
+          && d.get('heardFrom', '') in ['', 'school', 'colleague', 'serce', 'social', 'email', 'past', 'other']
+          && d.kitAck == true
+          && d.privacyAck == true;
+    }
+
+    // Veli İzin Formu dosyasının bir parçası. Ücretsiz planda Storage olmadığı için dosyalar burada,
+    // en çok 700 KB'lık parçalar hâlinde saklanır (dosya başına en çok 5 parça, yaklaşık 3 MB).
+    function filePart(d) {
+      return d.keys().hasOnly(['name', 'type', 'size', 'file', 'part', 'parts', 'data'])
+          && d.keys().hasAll(['name', 'type', 'size', 'file', 'part', 'parts', 'data'])
+          && text(d.name, 1, 100)
+          && d.type is string && d.type.matches('^(application/pdf|image/[a-z0-9.+-]+)$')
+          && d.size is int && d.size > 0 && d.size <= 3145728
+          && d.file is int && d.file >= 1 && d.file <= 5
+          && d.parts is int && d.parts >= 1 && d.parts <= 5
+          && d.part is int && d.part >= 1 && d.part <= d.parts
+          && d.data is bytes && d.data.size() > 0 && d.data.size() <= 700000;
+    }
+
+    match /applications/{id} {
+      allow create: if isOpen() && valid(request.resource.data);
+      allow read, update, delete: if false;
+
+      match /files/{partId} {
+        allow create: if isOpen() && filePart(request.resource.data);
+        allow read, update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
