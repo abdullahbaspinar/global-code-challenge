@@ -95,8 +95,8 @@ export default function PerspectiveTunnelHero({
   cards: TunnelCardItem[];
   /** Tünel başlarken ortada duran içerik */
   title: ReactNode;
-  /** Tünelin sonunda beliren içerik */
-  outro: ReactNode;
+  /** Tünelin sonunda beliren içerik; işlev verilirse tünelin ilerlemesini (0–1) alır */
+  outro: ReactNode | ((progress: MotionValue<number>) => ReactNode);
   prompt: ReactNode;
   background?: ReactNode;
 }) {
@@ -155,19 +155,21 @@ export default function PerspectiveTunnelHero({
   const outroVisibility = useTransform(outroOpacity, (o) => (o < 0.02 ? "hidden" : "visible"));
   const promptOpacity = useTransform(progress, [0, 0.08], [1, 0]);
 
+  const outroNode = typeof outro === "function" ? outro(progress) : outro;
+
   // Hareket azaltma tercihi: tünel yok, iki içerik alt alta
   if (reduce) {
     return (
       <div ref={container} className="on-color relative overflow-hidden bg-hero text-white">
         {background}
         <div className="relative flex min-h-svh items-center justify-center px-5 pt-28 pb-16">{title}</div>
-        <div className="relative flex items-center justify-center px-5 pb-28">{outro}</div>
+        <div className="relative flex items-center justify-center px-5 pb-28">{outroNode}</div>
       </div>
     );
   }
 
   return (
-    <div ref={container} className="on-color relative h-[250vh] md:h-[340vh] bg-hero text-white">
+    <div ref={container} className="on-color relative h-[320vh] md:h-[420vh] bg-hero text-white">
       <div
         className="sticky top-0 flex h-svh w-full items-center justify-center overflow-hidden"
         style={{ perspective: stage.isMobile ? "900px" : "1200px" }}
@@ -190,7 +192,7 @@ export default function PerspectiveTunnelHero({
           style={{ scale: outroScale, opacity: outroOpacity, visibility: outroVisibility }}
           className="absolute inset-0 z-10 flex items-center justify-center px-5 pt-20 pb-6"
         >
-          {outro}
+          {outroNode}
         </motion.div>
         <motion.div style={{ opacity: promptOpacity }} className="pointer-events-none absolute bottom-6 z-10" aria-hidden>
           {prompt}
