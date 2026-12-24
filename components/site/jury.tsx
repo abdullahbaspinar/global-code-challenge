@@ -111,15 +111,10 @@ export function Jury() {
         </ul>
       </div>
 
-      <h3 className="mt-10 text-3xl md:mt-20 font-bold tracking-tight">{j.membersTitle}</h3>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
-        {j.members.map(([title, text]) => (
-          <li key={title} className="rounded-3xl bg-card p-6">
-            <h4 className="text-xl font-bold">{title}</h4>
-            <p className="mt-1 text-muted-foreground">{text}</p>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-10 rounded-3xl bg-card p-6 md:mt-20 md:flex md:items-center md:gap-8 md:p-8">
+        <h3 className="shrink-0 text-2xl font-bold tracking-tight md:text-3xl">{j.membersTitle}</h3>
+        <p className="mt-2 text-lg leading-relaxed text-muted-foreground md:mt-0">{j.members}</p>
+      </div>
     </section>
   );
 }

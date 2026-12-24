@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 import { ApplyStatus } from "./apply-status";
 import { BlockCard, PythonCard, type ProgramName } from "./code-cards";
 import { CodeMesh } from "./code-mesh";
-import { Boxed, EASE, Gear, type GearName, LiveRobot, PillLink, Robot } from "./primitives";
+import { LaptopReveal } from "./laptop-reveal";
+import { Boxed, EASE, Gear, type GearName, PillLink, Robot } from "./primitives";
 import { useLang } from "./providers";
 
 // Sosyal medya şablonlarındaki kart zeminleri. Turuncu zeminde çizim beyaz panelde durur.
@@ -122,11 +123,9 @@ export function Hero() {
             </motion.div>
           </div>
         }
-        outro={
+        outro={(progress) => (
           <div className="flex max-w-6xl flex-col items-center gap-6 md:flex-row md:gap-14">
-            <div className="relative aspect-square w-[min(80vw,42svh)] shrink-0 rounded-full bg-white md:w-[min(36vw,56svh)]">
-              <LiveRobot poses={["hips", "flex", "cheer"]} eager className="absolute inset-x-[9%] top-[8%] h-[82%]" />
-            </div>
+            <LaptopReveal progress={progress} className="aspect-square w-[min(80vw,42svh)] shrink-0 md:w-[min(38vw,58svh)]" />
             <div className="max-md:text-center">
               <p className="text-[clamp(2.2rem,5.4vw,4.75rem)] leading-[1.04] font-bold tracking-[-0.03em]">
                 {h.themeA} <Boxed>{h.themeB}</Boxed>
@@ -136,7 +135,7 @@ export function Hero() {
               </p>
             </div>
           </div>
-        }
+        )}
         prompt={
           <span className="flex items-center gap-2 text-lg font-bold">
             {h.scroll}

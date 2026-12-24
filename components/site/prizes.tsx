@@ -5,7 +5,8 @@ import { site } from "@/lib/site.config";
 import { asset, cn } from "@/lib/utils";
 import { CodeMesh } from "./code-mesh";
 import { GiftBox } from "./gift-box";
-import { CountUp, EASE, Heading, LiveRobot, NodeDot } from "./primitives";
+import { CountUp, EASE, Heading, NodeDot } from "./primitives";
+import { CertificateScene } from "./certificate-scene";
 import { useLang } from "./providers";
 
 const PODIUM = [
@@ -105,14 +106,15 @@ export function Prizes() {
         </motion.ul>
         <p className="mt-4 text-white/75">{p.specialNote}</p>
 
-        <div className="mt-8 grid items-center md:mt-16 gap-6 rounded-[2rem] bg-cream p-7 text-navy md:grid-cols-[auto_1fr] md:gap-12 md:px-12 md:py-8">
+        <div className="mt-8 grid items-center md:mt-16 gap-6 rounded-[2rem] bg-cream p-7 text-navy lg:grid-cols-[30rem_1fr] lg:gap-12 md:px-12 md:py-8">
           <motion.div
-            initial={{ rotate: -14, scale: 0.6, opacity: 0 }}
-            whileInView={{ rotate: 0, scale: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ type: "spring", stiffness: 170, damping: 13 }}
+            className="mx-auto w-full max-w-[30rem]"
+            initial={{ y: 40, scale: 0.85, opacity: 0 }}
+            whileInView={{ y: 0, scale: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ type: "spring", stiffness: 170, damping: 16 }}
           >
-            <LiveRobot poses={["heart", "kiss"]} className="h-52 w-40 md:h-64 md:w-48" />
+            <CertificateScene />
           </motion.div>
           <div>
             <h3 className="text-3xl font-bold tracking-tight md:text-4xl">{p.certTitle}</h3>
