@@ -8,8 +8,23 @@ export type LocalizedDate = { tr: string; en: string } | null;
 
 export const site = {
   year: "2027",
-  applyUrl: null as string | null,
+  // Başvuru formunun adresi; "Hemen Başvur" düğmeleri buraya gider. Form, dönem dışında kendi duyurusunu gösterir.
+  applyUrl: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/basvuru` as string | null,
+
+  // Başvuru formu (/basvuru) yanıtları buraya yazar. Firebase konsolundaki web uygulaması
+  // ayarından üç değer yeterli; null iken form görünür ama gönderilemez.
+  // Web API anahtarı gizli değildir (her Firebase sitesinde görünür); erişimi firebase/firestore.rules sınırlar.
+  // appId ve recaptchaKey birlikte doluysa form her başvuruda App Check doğrulaması yapar
+  // (reCAPTCHA; görünmez, kullanıcıya soru sormaz). recaptchaKey boşken doğrulama gönderilmez.
+  firebase: {
+    apiKey: "AIzaSyDUdLiAQ-ZtwV_nHdR1AMI4tSENaDiuV4c",
+    projectId: "global-code-2027",
+    appId: "1:932243882172:web:430ab698f138c1a3b250b9",
+    recaptchaKey: "6LdCik8uAAAAAAQE6mQigi4ax4JgGJVXwFdqKnve",
+  } as { apiKey: string; projectId: string; appId?: string; recaptchaKey?: string | null } | null,
   guideUrl: null as string | null,
+  // KVKK aydınlatma metninin adresi; dolunca başvuru formundaki onay kutusu bu metne bağlantı verir.
+  privacyUrl: null as string | null,
 
   // Şartname R3, "Yarışma Takvimi" sayfası
   dates: {
